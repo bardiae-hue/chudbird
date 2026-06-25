@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHUD Parrot</title>
+<style>
+  :root{
+    --jungle-deep: #0e3b2e;
+    --jungle-mid: #155740;
+    --leaf: #2f9e5b;
+    --parrot-green: #3fb84f;
+    --parrot-dark: #1f7a35;
+    --parrot-belly: #8fe06a;
+    --sun: #ffd23f;
+    --beak: #f4a531;
+    --ink: #07211a;
+    --paper: #f4f1e6;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin: 0;
+    height: 100%;
+    background: radial-gradient(circle at 50% 20%, var(--jungle-mid), var(--jungle-deep) 70%);
+    overflow: hidden;
+    font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ambient jungle leaves in background */
+  .leaf-bg{
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: 0.5;
+    background-image:
+      radial-gradient(ellipse 120px 60px at 10% 15%, var(--leaf) 0%, transparent 70%),
+      radial-gradient(ellipse 160px 80px at 90% 10%, var(--leaf) 0%, transparent 70%),
+      radial-gradient(ellipse 140px 70px at 85% 85%, var(--leaf) 0%, transparent 70%),
+      radial-gradient(ellipse 100px 50px at 5% 90%, var(--leaf) 0%, transparent 70%);
+  }
+
+  h1{
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: var(--sun);
+    font-size: clamp(1.6rem, 5vw, 2.6rem);
+    letter-spacing: 0.06em;
+    margin: 28px 0 4px;
+    text-shadow: 0 3px 0 var(--ink), 0 0 18px rgba(255, 210, 63, 0.35);
+  }
+
+  .sub{
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: var(--parrot-belly);
+    opacity: 0.85;
+    margin: 0 0 18px;
+    font-size: 0.95rem;
+  }
+
+  .stage{
+    position: relative;
+    z-index: 2;
+    width: min(420px, 86vw);
+    height: min(420px, 60vh);
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* a perch branch under the bird */
+  .branch{
+    position: absolute;
+    bottom: 6%;
+    width: 78%;
+    height: 22px;
+    background: linear-gradient(180deg, #6b4423, #4a2e17);
+    border-radius: 12px;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.25);
+    z-index: 1;
+  }
+
+  .perch-wrap{
+    position: relative;
+    z-index: 2;
+    cursor: pointer;
+    user-select: none;
+    transform-origin: 50% 90%;
+    animation: idleBob 2.4s ease-in-out infinite;
+  }
+
+  .perch-wrap:active{
+    transform: scale(0.97);
+  }
+
+  @keyframes idleBob{
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-6px) rotate(-1.5deg); }
+  }
+
+  .perch-wrap.squawk{
+    animation: squawkJolt 0.5s ease-out;
+  }
+
+  @keyframes squawkJolt{
+    0%   { transform: translateY(0) rotate(0deg) scale(1); }
+    20%  { transform: translateY(-22px) rotate(6deg) scale(1.07); }
+    45%  { transform: translateY(-10px) rotate(-5deg) scale(1.04); }
+    70%  { transform: translateY(-4px) rotate(3deg) scale(1.02); }
+    100% { transform: translateY(0) rotate(0deg) scale(1); }
+  }
+
+  svg{ display: block; width: 240px; height: 260px; overflow: visible; }
+
+  .wing{
+    transform-origin: 132px 150px;
+    animation: wingFlap 2.4s ease-in-out infinite;
+  }
+  @keyframes wingFlap{
+    0%, 100% { transform: rotate(0deg); }
+    50%      { transform: rotate(-9deg); }
+  }
+  .squawk .wing{
+    animation: wingFlapFast 0.4s ease-in-out 2;
+  }
+  @keyframes wingFlapFast{
+    0%, 100% { transform: rotate(0deg); }
+    50%      { transform: rotate(-30deg); }
+  }
+
+  .tail{
+    transform-origin: 70px 175px;
+    animation: tailSway 2.4s ease-in-out infinite;
+  }
+  @keyframes tailSway{
+    0%, 100% { transform: rotate(0deg); }
+    50%      { transform: rotate(4deg); }
+  }
+
+  .crest{
+    transform-origin: 150px 40px;
+    animation: crestSway 2.2s ease-in-out infinite;
+  }
+  @keyframes crestSway{
+    0%, 100% { transform: rotate(0deg); }
+    50%      { transform: rotate(6deg); }
+  }
+  .squawk .crest{
+    animation: crestPop 0.5s ease-out;
+  }
+  @keyframes crestPop{
+    0%   { transform: rotate(0deg); }
+    30%  { transform: rotate(22deg); }
+    60%  { transform: rotate(-10deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  .beak-top{
+    transform-origin: 205px 130px;
+    transition: transform 0.08s ease-out;
+  }
+  .squawk .beak-top{
+    animation: beakOpen 0.5s ease-out;
+  }
+  @keyframes beakOpen{
+    0%, 100% { transform: rotate(0deg); }
+    25%      { transform: rotate(-16deg); }
+    60%      { transform: rotate(-12deg); }
+  }
+
+  .eye-lid{
+    transform-origin: center;
+  }
+  .squawk .eye-lid{
+    animation: blink 0.5s ease-out;
+  }
+  @keyframes blink{
+    0%, 100% { transform: scaleY(0); }
+    40%      { transform: scaleY(1); }
+  }
+
+  /* speech bubble */
+  .bubble{
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translate(-50%, -10px) scale(0.6);
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 1.6rem;
+    letter-spacing: 0.04em;
+    padding: 10px 22px;
+    border-radius: 18px;
+    border: 4px solid var(--ink);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .bubble::after{
+    content: "";
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 14px 10px 0 10px;
+    border-style: solid;
+    border-color: var(--ink) transparent transparent transparent;
+  }
+  .bubble::before{
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 10px 7px 0 7px;
+    border-style: solid;
+    border-color: var(--paper) transparent transparent transparent;
+    z-index: 1;
+  }
+
+  .bubble.pop{
+    animation: bubblePop 1.1s ease-out forwards;
+  }
+  @keyframes bubblePop{
+    0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.4) rotate(-6deg); }
+    15%  { opacity: 1; transform: translate(-50%, -36px) scale(1.15) rotate(2deg); }
+    30%  { transform: translate(-50%, -40px) scale(1) rotate(0deg); }
+    78%  { opacity: 1; transform: translate(-50%, -40px) scale(1) rotate(0deg); }
+    100% { opacity: 0; transform: translate(-50%, -54px) scale(0.9) rotate(0deg); }
+  }
+
+  .counter{
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    margin-top: 10px;
+    color: var(--paper);
+    opacity: 0.7;
+    font-size: 0.85rem;
+  }
+
+  footer{
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: var(--parrot-belly);
+    opacity: 0.45;
+    font-size: 0.75rem;
+    margin-top: 18px;
+    padding-bottom: 14px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .perch-wrap, .wing, .tail, .crest{ animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="leaf-bg"></div>
+
+<h1>🦜 CHUDBIRD 🦜</h1>
+<p class="sub">click it. click it anywhere. it will not stop.</p>
+
+<div class="stage">
+  <div class="branch"></div>
+
+  <div class="perch-wrap" id="bird">
+    <div class="bubble" id="bubble">CHUD</div>
+
+    <svg viewBox="0 0 240 260" xmlns="http://www.w3.org/2000/svg">
+      <!-- tail -->
+      <g class="tail">
+        <path d="M70 175 C 30 185, 10 200, 5 225 C 35 215, 55 205, 78 190 Z" fill="#1f7a35"/>
+        <path d="M75 178 C 38 195, 22 215, 20 238 C 48 222, 65 208, 84 192 Z" fill="#2f9e5b"/>
+      </g>
+
+      <!-- far wing (back) -->
+      <path d="M100 110 C 70 120, 55 150, 65 185 C 95 178, 112 150, 112 120 Z" fill="#176b2e"/>
+
+      <!-- body -->
+      <ellipse cx="135" cy="150" rx="58" ry="68" fill="#3fb84f"/>
+      <!-- belly -->
+      <ellipse cx="140" cy="170" rx="34" ry="44" fill="#8fe06a"/>
+      <!-- head -->
+      <circle cx="150" cy="78" r="46" fill="#3fb84f"/>
+      <!-- cheek patch -->
+      <ellipse cx="170" cy="92" rx="16" ry="13" fill="#bff58a" opacity="0.85"/>
+
+      <!-- crest feathers -->
+      <g class="crest">
+        <path d="M150 38 C 140 14, 152 4, 162 22 Z" fill="#2f9e5b"/>
+        <path d="M163 36 C 160 10, 176 4, 180 26 Z" fill="#ffd23f"/>
+        <path d="M133 40 C 122 20, 132 6, 144 24 Z" fill="#2f9e5b"/>
+      </g>
+
+      <!-- near wing (front, animated) -->
+      <g class="wing">
+        <path d="M132 100 C 165 108, 188 135, 182 175 C 150 178, 122 158, 118 122 Z" fill="#2f9e5b"/>
+        <path d="M138 112 C 160 120, 174 138, 170 162 C 150 164, 132 150, 130 128 Z" fill="#1f7a35"/>
+        <!-- wing tip flight feathers -->
+        <path d="M172 168 C 182 176, 190 188, 186 198 C 176 192, 168 180, 168 170 Z" fill="#0e5424"/>
+      </g>
+
+      <!-- eye area -->
+      <circle cx="172" cy="72" r="17" fill="#eaf5d8"/>
+      <circle cx="174" cy="72" r="8.5" fill="#07211a"/>
+      <circle cx="177" cy="69" r="2.4" fill="#ffffff"/>
+      <!-- excited blink lid, hidden until squawk -->
+      <rect class="eye-lid" x="155" y="55" width="34" height="34" rx="17" fill="#2f9e5b" transform="scale(0,0)" style="transform-box: fill-box; transform-origin: center;"/>
+
+      <!-- beak bottom (static) -->
+      <path d="M195 86 C 212 92, 214 104, 198 110 C 188 106, 188 94, 195 86 Z" fill="#d98e22"/>
+      <!-- beak top (animated open) -->
+      <path class="beak-top" d="M188 64 C 218 68, 230 84, 205 92 C 192 88, 184 76, 188 64 Z" fill="#f4a531"/>
+
+      <!-- feet -->
+      <path d="M120 210 L112 226 M120 210 L122 228 M120 210 L130 224" stroke="#d98e22" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <path d="M150 212 L142 228 M150 212 L152 230 M150 212 L160 226" stroke="#d98e22" stroke-width="4" stroke-linecap="round" fill="none"/>
+    </svg>
+  </div>
+</div>
+
+<p class="counter" id="counter">chuds yelled: 0</p>
+
+<footer>green. parrot. yells chud. From the BIRD.</footer>
+
+<script>
+  const bird = document.getElementById('bird');
+  const bubble = document.getElementById('bubble');
+  const counterEl = document.getElementById('counter');
+
+  const lines = ['CHUD', 'CHUD!!', 'CHUD?!', 'CH-CHUD', 'CHUUUD', 'chud.', 'CHUD‼️'];
+  let count = 0;
+  let bubbleTimer = null;
+
+  function squawk(){
+    count += 1;
+    counterEl.textContent = 'chuds yelled: ' + count;
+
+    // restart squawk jolt animation
+    bird.classList.remove('squawk');
+    // force reflow so animation can replay
+    void bird.offsetWidth;
+    bird.classList.add('squawk');
+
+    // restart bubble pop
+    bubble.textContent = lines[Math.floor(Math.random() * lines.length)];
+    bubble.classList.remove('pop');
+    void bubble.offsetWidth;
+    bubble.classList.add('pop');
+
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => bird.classList.remove('squawk'), 520);
+  }
+
+  bird.addEventListener('click', squawk);
+  bird.addEventListener('touchstart', (e) => { e.preventDefault(); squawk(); }, { passive: false });
+</script>
+
+</body>
+</html>
